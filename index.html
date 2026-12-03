@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>22 Y.O. // МЛ. ЛЕЙТЕНАНТ НА СВЯЗИ</title>
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем современные шрифты (Unbounded для дерзких заголовков и Inter для текста) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Unbounded', 'sans-serif'],
+                    },
+                    colors: {
+                        bgDark: '#09090B',
+                        cardDark: '#121216',
+                        neonPink: '#FF2A85',
+                        acidLime: '#CCFF00',
+                        cyberPurple: '#8B5CF6',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-8px) rotate(2deg)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.6, transform: 'scale(1)' },
+                            '50%': { opacity: 1, transform: 'scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #FAFAFA;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .glass-card {
+            background: rgba(24, 24, 29, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .eq-bar {
+            width: 3px;
+            border-radius: 99px;
+            background: #FF2A85;
+            transition: height 0.15s ease;
+        }
+        .playing .eq-bar:nth-child(1) { animation: eq 0.6s ease-in-out infinite alternate; }
+        .playing .eq-bar:nth-child(2) { animation: eq 0.4s ease-in-out infinite alternate 0.2s; }
+        .playing .eq-bar:nth-child(3) { animation: eq 0.7s ease-in-out infinite alternate 0.1s; }
+        .playing .eq-bar:nth-child(4) { animation: eq 0.5s ease-in-out infinite alternate 0.3s; }
+
+        @keyframes eq {
+            0% { height: 4px; }
+            100% { height: 18px; }
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #09090B; }
+        ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-neonPink selection:text-white">
+    <div class="noise-overlay"></div>
+
+    <!-- Фоновые размытые неоновые пятна -->
+    <div class="fixed top-[-10%] left-[-15%] w-[70vw] h-[70vw] max-w-[450px] max-h-[450px] bg-neonPink/20 rounded-full blur-[100px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-[-10%] right-[-15%] w-[75vw] h-[75vw] max-w-[480px] max-h-[480px] bg-cyberPurple/20 rounded-full blur-[110px] pointer-events-none z-0"></div>
+
+    <!-- Канвас для конфетти -->
+    <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <!-- Реальные аудио-элементы (подхватывают molly.m4a и asti.m4a из той же папки) -->
+    <audio id="audio-molly" src="./molly.m4a" preload="auto"></audio>
+    <audio id="audio-asti" src="./asti.m4a" preload="auto"></audio>
+
+    <!-- ЭКРАН 1: ВХОД -->
+    <div id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 bg-bgDark/95 backdrop-blur-xl transition-all duration-700">
+        <div class="max-w-sm w-full text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-wider uppercase text-zinc-300">
+                <span class="w-2 h-2 rounded-full bg-acidLime animate-ping"></span>
+                ПРИКАЗ №22 // МЛ. ЛЕЙТЕНАНТУ
+            </div>
+
+            <div class="relative py-4">
+                <h1 class="font-display text-6xl sm:text-7xl font-black tracking-tighter bg-gradient-to-br from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent">
+                    22 Y.O.
+                </h1>
+                <span class="absolute -top-1 right-2 sm:right-6 rotate-12 bg-neonPink text-white text-[11px] font-display font-bold px-2.5 py-1 rounded-lg shadow-lg shadow-neonPink/30">
+                    ⭐ МЛ. ЛЕЙТЕНАНТ
+                </span>
+            </div>
+
+            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed">
+                Товарищ младший лейтенант, вам входящая шифровка от младшего брата (который в свои 17 уже шарит за код). Осторожно: внутри повышенный уровень вайба.
+            </p>
+
+            <button id="unlock-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-neonPink to-cyberPurple text-white font-display font-bold text-sm sm:text-base tracking-wide shadow-xl shadow-neonPink/25 active:scale-95 transition-transform flex items-center justify-center gap-3 cursor-pointer">
+                <span>ВЫПОЛНИТЬ ПРИКАЗ (ОТКРЫТЬ)</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- ЭКРАН 2: ОСНОВНОЙ КОНТЕНТ -->
+    <main id="main-content" class="relative z-10 max-w-md mx-auto px-4 pt-6 pb-20 space-y-5 opacity-0 translate-y-4 transition-all duration-700">
+        
+        <!-- Верхняя плашка статуса -->
+        <header class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-2">
+                <span class="font-display font-black text-lg tracking-tight text-white">SIS<span class="text-neonPink">.22</span></span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">⭐ МЛ. ЛЕЙТ</span>
+            </div>
+            <button id="confetti-trigger" class="px-3 py-1.5 rounded-full glass-card text-xs font-semibold text-acidLime flex items-center gap-1.5 active:scale-90 transition-transform cursor-pointer">
+                <span>✨ Салют</span>
+            </button>
+        </header>
+
+        <!-- ГЛАВНАЯ КАРТОЧКА (Hero) -->
+        <section class="glass-card rounded-3xl p-6 relative overflow-hidden">
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] font-semibold text-zinc-200">#22года</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-semibold">#товарищ_лейтенант</span>
+                <span class="px-2.5 py-1 rounded-lg bg-acidLime/15 text-acidLime text-[11px] font-semibold">#oversize_queen</span>
+            </div>
+
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight mb-3">
+                С Днём Рождения, <span class="bg-gradient-to-r from-neonPink to-purple-400 bg-clip-text text-transparent">сестрёнка!</span>
+            </h2>
+
+            <p class="text-zinc-300 text-sm leading-relaxed">
+                Официально 22! Говорят, возраст — это просто цифры, но у тебя в комплекте к ним ещё и звёздочки на погонах, идеальный оверсайз-пуховик и право командовать всеми (кроме брата в его день рождения 😄).
+            </p>
+        </section>
+
+        <!-- БЛОК ЭВОЛЮЦИИ ВАЙБА (16 лет vs 22 года) -->
+        <section class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-sm font-bold uppercase tracking-wider text-zinc-300">Личное дело // Эволюция</h3>
+                <span class="text-xs text-zinc-500">16 ➔ 22 Y.O.</span>
+            </div>
+
+            <!-- Переключатель эпох -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/40 border border-white/5">
+                <button onclick="switchEra('16')" id="btn-era-16" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all bg-neonPink text-white shadow-md cursor-pointer">
+                    16 ЛЕТ // ДО УСТАВА
+                </button>
+                <button onclick="switchEra('22')" id="btn-era-22" class="py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all text-zinc-400 hover:text-white cursor-pointer">
+                    22 ГОДА // ЛЕЙТЕНАНТ
+                </button>
+            </div>
+
+            <!-- Контент эпохи 16 лет -->
+            <div id="era-16-content" class="space-y-3 transition-all duration-300">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-500/15 to-purple-600/10 border border-pink-500/20">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-neonPink">Компромат из архива</span>
+                            <h4 class="font-display font-bold text-base text-white mt-0.5">«Ты разбила папину машину»</h4>
+                        </div>
+                        <span class="text-2xl animate-float">🚗💥</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-300 mt-2.5 leading-relaxed">
+                        Кто бы мог подумать, что девчонка, которая в 16 жёстко флексила под Пошлую Молли, вырастет в целого младшего лейтенанта! Но брат всё помнит — компромат надёжно сохранён.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Контент эпохи 22 года -->
+            <div id="era-22-content" class="hidden space-y-3 transition-all duration-300">
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-purple-500/15 to-amber-500/10 border border-purple-500/20">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">Текущее звание и стиль</span>
+                            <h4 class="font-display font-bold text-base text-white mt-0.5">Anna Asti, Погоны & Оверсайз</h4>
+                        </div>
+                        <span class="text-2xl animate-float">⭐🧥</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-300 mt-2.5 leading-relaxed">
+                        Днём — строгий младший лейтенант, после службы — королева широких джинсов, уютного пуховика и треков Anna Asti. Баланс на максималках!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПЛЕЕР С РЕАЛЬНЫМИ ТРЕКАМИ -->
+        <section class="glass-card rounded-3xl p-5">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <div id="eq-indicator" class="flex items-end gap-1 h-5">
+                        <div class="eq-bar h-2"></div>
+                        <div class="eq-bar h-4"></div>
+                        <div class="eq-bar h-1.5"></div>
+                        <div class="eq-bar h-3"></div>
+                    </div>
+                    <span class="text-xs font-display font-bold uppercase tracking-wider text-zinc-300">Плейлист // Нажимай</span>
+                </div>
+                <span id="audio-status" class="text-[11px] text-zinc-400">Выбери трек</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <!-- Трек 1 -->
+                <button onclick="playVibeTrack('molly')" id="track-molly" class="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-all active:scale-95 cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-neonPink">16 Y.O.</span>
+                        <span id="icon-molly" class="w-7 h-7 rounded-full bg-neonPink/20 text-neonPink flex items-center justify-center text-xs group-hover:bg-neonPink group-hover:text-white transition-colors">▶</span>
+                    </div>
+                    <div class="font-bold text-xs text-white truncate">Пошлая Молли</div>
+                    <div class="text-[11px] text-zinc-400 truncate">Папина машина</div>
+                </button>
+
+                <!-- Трек 2 -->
+                <button onclick="playVibeTrack('asti')" id="track-asti" class="p-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-left transition-all active:scale-95 cursor-pointer group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-purple-400">22 Y.O.</span>
+                        <span id="icon-asti" class="w-7 h-7 rounded-full bg-purple-500/20 text-purple-300 flex items-center justify-center text-xs group-hover:bg-purple-500 group-hover:text-white transition-colors">▶</span>
+                    </div>
+                    <div class="font-bold text-xs text-white truncate">Anna Asti</div>
+                    <div class="text-[11px] text-zinc-400 truncate">Царица</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ГЕНЕРАТОР ПРЕДСКАЗАНИЙ И КОМПЛИМЕНТОВ НА 22-Й ГОД -->
+        <section class="glass-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-display text-sm font-bold uppercase tracking-wider text-acidLime">Прогноз на 22-й год</h3>
+                <span class="text-lg">🔮</span>
+            </div>
+
+            <div id="prediction-box" class="min-h-[84px] p-4 rounded-2xl bg-black/50 border border-white/5 flex items-center justify-center text-center">
+                <p id="prediction-text" class="text-sm text-zinc-200 font-medium leading-relaxed">
+                    Нажми на кнопку, товарищ младший лейтенант, чтобы узнать судьбу на 22-й год!
+                </p>
+            </div>
+
+            <button onclick="generatePrediction()" class="w-full py-3.5 px-4 rounded-2xl bg-white text-black font-display font-bold text-xs sm:text-sm tracking-wide hover:bg-acidLime transition-colors active:scale-95 cursor-pointer">
+                ПОЛУЧИТЬ ПРЕДСКАЗАНИЕ 🎲
+            </button>
+        </section>
+
+        <!-- ЛИЧНОЕ ПИСЬМО ОТ БРАТА -->
+        <section class="glass-card rounded-3xl p-6 border-neonPink/30 relative">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-neonPink to-cyberPurple flex items-center justify-center font-display font-black text-white text-sm shadow-lg">
+                    БРАТ
+                </div>
+                <div>
+                    <h3 class="font-display font-bold text-sm text-white">От младшего брата (с любовью)</h3>
+                    <p class="text-xs text-zinc-400">Написано собственноручно в коде 💻</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-zinc-300 leading-relaxed">
+                <p>
+                    Сестрёнка, с 22-летием! Знаю, я иногда люблю подколоть тебя за возраст, но на самом деле ты в самом расцвете — молодая, красивая, ещё и целый младший лейтенант! Горжусь тобой жестко.
+                </p>
+                <p>
+                    Желаю, чтобы служба шла легко, звёздочки на погонах прибавлялись без лишней нервотрёпки, а вне работы всегда был повод надеть самый крутой оверсайз и потанцевать как тогда в 16.
+                </p>
+                <p class="font-semibold text-white pt-1">
+                    Пусть всё задуманное сбывается. Крепко обнимаю! ❤️
+                </p>
+            </div>
+        </section>
+
+        <!-- Кнопка "Обнять брата" с виброоткликом и салютом -->
+        <div class="pt-2">
+            <button id="hug-btn" onclick="sendHug()" class="w-full py-4 px-6 rounded-2xl glass-card border-acidLime/40 text-acidLime font-display font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer">
+                <span>🫂 ОТПРАВИТЬ ОБНИМАШКИ БРАТУ</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Кастомное уведомление -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-zinc-900/95 border border-neonPink/50 text-white text-xs sm:text-sm font-medium shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4 whitespace-nowrap">
+        Засчитано! Брат уже чувствует вайб 🔥
+    </div>
+
+    <script>
+        // --- УПРАВЛЕНИЕ РЕАЛЬНЫМИ MP3 ТРЕКАМИ ---
+        const audioMolly = document.getElementById('audio-molly');
+        const audioAsti = document.getElementById('audio-asti');
+        let activeTrack = null;
+
+        function stopAllTracks() {
+            audioMolly.pause();
+            audioMolly.currentTime = 0;
+            audioAsti.pause();
+            audioAsti.currentTime = 0;
+
+            document.getElementById('eq-indicator').classList.remove('playing');
+            document.getElementById('track-molly').classList.remove('ring-2', 'ring-neonPink');
+            document.getElementById('track-asti').classList.remove('ring-2', 'ring-purple-500');
+            document.getElementById('icon-molly').textContent = '▶';
+            document.getElementById('icon-asti').textContent = '▶';
+            document.getElementById('audio-status').textContent = 'Пауза';
+        }
+
+        function playVibeTrack(type) {
+            if (activeTrack === type) {
+                stopAllTracks();
+                activeTrack = null;
+                return;
+            }
+
+            stopAllTracks();
+            activeTrack = type;
+
+            const targetAudio = type === 'molly' ? audioMolly : audioAsti;
+
+            targetAudio.play().then(() => {
+                document.getElementById('eq-indicator').classList.add('playing');
+                document.getElementById('audio-status').textContent = 'Играет 🔊';
+
+                if (type === 'molly') {
+                    document.getElementById('track-molly').classList.add('ring-2', 'ring-neonPink');
+                    document.getElementById('icon-molly').textContent = '⏸';
+                    showToast("Пошлая Молли — Ты разбила папину машину 🎸");
+                } else {
+                    document.getElementById('track-asti').classList.add('ring-2', 'ring-purple-500');
+                    document.getElementById('icon-asti').textContent = '⏸';
+                    showToast("Anna Asti — Царица 👑");
+                }
+            }).catch(() => {
+                document.getElementById('audio-status').textContent = 'Файл не найден';
+                showToast("Проверь, что molly.m4a и asti.m4a лежат рядом с index.html!");
+                activeTrack = null;
+            });
+        }
+
+        // --- 1. УПРАВЛЕНИЕ ЭКРАНАМИ И СТАРТ ---
+        const unlockBtn = document.getElementById('unlock-btn');
+        const introScreen = document.getElementById('intro-screen');
+        const mainContent = document.getElementById('main-content');
+
+        unlockBtn.addEventListener('click', () => {
+            introScreen.style.opacity = '0';
+            introScreen.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                introScreen.style.display = 'none';
+                mainContent.classList.remove('opacity-0', 'translate-y-4');
+                launchConfetti(120);
+            }, 500);
+        });
+
+        // --- 2. ПЕРЕКЛЮЧЕНИЕ ЭПОХ (16 vs 22) ---
+        function switchEra(era) {
+            const btn16 = document.getElementById('btn-era-16');
+            const btn22 = document.getElementById('btn-era-22');
+            const content16 = document.getElementById('era-16-content');
+            const content22 = document.getElementById('era-22-content');
+
+            if (era === '16') {
+                btn16.className = 'py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all bg-neonPink text-white shadow-md cursor-pointer';
+                btn22.className = 'py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all text-zinc-400 hover:text-white cursor-pointer';
+                content16.classList.remove('hidden');
+                content22.classList.add('hidden');
+            } else {
+                btn22.className = 'py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all bg-cyberPurple text-white shadow-md cursor-pointer';
+                btn16.className = 'py-2.5 px-3 rounded-xl text-xs font-display font-bold transition-all text-zinc-400 hover:text-white cursor-pointer';
+                content22.classList.remove('hidden');
+                content16.classList.add('hidden');
+            }
+        }
+
+        // --- 3. ГЕНЕРАТОР ПРЕДСКАЗАНИЙ НА 22-Й ГОД ---
+        const predictions = [
+            "В 22 очередная звёздочка на погоны приблизится со скоростью света, а зарплата приятно удивит ⭐💸",
+            "Официальный прогноз: в этом году ты найдёшь тот самый идеальный оверсайз-пуховик, который спасёт от любого ветра 🧥❄️",
+            "Папина машина в полной безопасности, но твоя харизма в 22 будет сбивать всех с ног 🚗💥",
+            "Возраст 22 — это когда ты уже уважаемый младший лейтенант, но всё ещё имеешь полное право дурачиться с братом 😄👑",
+            "Финансовый гороскоп: кэш на спонтанный кофе, такси и внезапные хотелки будет притягиваться сам собой 💅✨",
+            "Год обещает быть таким легендарным, что даже Anna Asti написала бы про это хит 🎤🔥"
+        ];
+        let lastPredictionIndex = -1;
+
+        function generatePrediction() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * predictions.length);
+            } while (idx === lastPredictionIndex);
+            lastPredictionIndex = idx;
+
+            const textEl = document.getElementById('prediction-text');
+            textEl.style.opacity = '0';
+            setTimeout(() => {
+                textEl.textContent = predictions[idx];
+                textEl.style.opacity = '1';
+                launchConfetti(35);
+            }, 150);
+        }
+
+        // --- 4. УВЕДОМЛЕНИЕ И ОБНИМАШКИ ---
+        function sendHug() {
+            launchConfetti(100);
+            if (navigator.vibrate) {
+                navigator.vibrate([60, 40, 100]);
+            }
+            showToast("Принято, товарищ младший лейтенант! С 22-летием ❤️");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+        }
+
+        // --- 5. КАСТОМНОЕ КОНФЕТТИ НА CANVAS ---
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const colors = ['#FF2A85', '#CCFF00', '#8B5CF6', '#FFFFFF', '#FBBF24'];
+
+        function launchConfetti(count = 60) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+                    y: canvas.height * 0.65,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 16 - 4,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    alpha: 1
+                });
+            }
+        }
+
+        document.getElementById('confetti-trigger').addEventListener('click', () => {
+            launchConfetti(80);
+        });
+
+        function updateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.45;
+                p.vx *= 0.98;
+                p.rotation += p.rotSpeed;
+                p.alpha -= 0.012;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+            requestAnimationFrame(updateConfetti);
+        }
+        updateConfetti();
+    </script>
+</body>
+</html>
